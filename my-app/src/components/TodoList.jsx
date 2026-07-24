@@ -1,6 +1,8 @@
 import { Fragment, useState, useRef } from "react"
 import { v4 as uuid} from 'uuid';
 import TodoItem from "./TodoItem"
+import Header from "./Header"
+import Footer from "./Footer"
 
 function TodoList() {
   const [todos, setTodos] = useState([
@@ -11,41 +13,49 @@ function TodoList() {
   ])
   const taskRef = useRef();
 
-  const agregarTarea = ()=> {
+  const agregarTarea = () => {
     const task = taskRef.current.value;
-
     if (task === '') return;
 
-    setTodos((prevTodos)=>{
+    setTodos((prevTodos) => {
       const newTask = {
         id: uuid(),
-        task : task,
-        completed : false
+        task: task,
+        completed: false
       }
-      return[...prevTodos, newTask]
+      return [...prevTodos, newTask]
     })
 
     taskRef.current.value = null
-
   }
-
-  
-  const ResumenTareas = ()=>{ 
-    const cant = cantidadTareas()
-    return<h1>Resumen Tareas Pendientes {cant}</h1>
-  }
-
-
-
-
 
   const cantidadTareas = () => {
     return todos.filter((todo) => !todo.completed).length;
   }
 
-  const cambiarEstadoTarea = (id)=>{
-    console.log(id)
-    const newTodos = [...todos]; // Descompone el arreglo y hace una copia
+  
+  const ResumenTareas = () => { 
+    const cant = cantidadTareas();
+
+    if (cant === 0) {
+      return <div class="alert alert-success mt-2" role="alert">
+              <h5 className="mt-4 text-success fw-normal">¡No tienes tareas pendientes!</h5>
+            </div>;
+    }
+
+    if (cant === 1) {
+      return <div class="alert alert-info mt-2" role="alert">
+              <h5 className="mt-4 text-secondary fw-normal">Queda solamente 1 tarea pendiente</h5>
+            </div>;
+    }
+
+    return <div class="alert alert-info mt-2" role="alert">
+              <h5 className="mt-4 text-secondary fw-normal">Quedan {cant} tareas pendientes</h5>
+          </div>;
+  }
+
+  const cambiarEstadoTarea = (id) => {
+    const newTodos = [...todos];
     const todo = newTodos.find((todo) => todo.id === id)
     todo.completed = !todo.completed;
     setTodos(newTodos);
@@ -57,20 +67,32 @@ function TodoList() {
   }
 
   return (
-    <Fragment>
-        <h1>Listado de Tareas</h1>
-        <div className="input-group mt-4 mb-4">
-          <input ref={taskRef} placeholder='Ingrese una tarea' className="form-control" type="text"></input>
-          <button onClick={agregarTarea} className='btn btn-success ms-2'>+</button>
+    <div className="d-flex flex-column min-vh-100">
+    
+      <Header />
+
+    
+      <main className="container my-4 flex-grow-1" style={{ maxWidth: '600px' }}>
+        <h1 className="h3 mb-3 fw-normal text-center">Listado de Tareas</h1>
+        
+        <div className="input-group mb-4">
+          <input ref={taskRef} placeholder='Ingrese una tarea' className="form-control" type="text" />
+          <button onClick={agregarTarea} className='btn btn-success ms-2 px-3' title="Agregar tarea">+</button>
+          <button onClick={eliminarTareasCompletadas} className='btn btn-danger ms-2 px-3' title="Eliminar tareas completadas">-</button>
         </div>
 
-        <ul className="list-group">
-            {todos.map((todo)=>(
-              <TodoItem todo={todo} key={todo.id} cambiarEstado={cambiarEstadoTarea} ></TodoItem>
-            ))}
+        <ul className="list-group shadow-sm">
+          {todos.map((todo) => (
+            <TodoItem todo={todo} key={todo.id} cambiarEstado={cambiarEstadoTarea} />
+          ))}
         </ul>
-        <ResumenTareas/>
-    </Fragment>  
+
+        <ResumenTareas />
+      </main>
+
+    
+      <Footer />
+    </div>  
   )
 }
 
